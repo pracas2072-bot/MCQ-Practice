@@ -1,0 +1,1852 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>लोकसेवा तयारी MCQ पोर्टल</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- Google Fonts: Noto Sans Devanagari for crisp Nepali typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <style>
+    body {
+      font-family: 'Noto Sans Devanagari', sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+
+    /* Clean animations */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    .text-justify-clean {
+      text-align: justify;
+      text-justify: inter-word;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Top Admin Status Bar (Only visible when logged in as Admin) -->
+  <div id="admin-banner" class="hidden bg-amber-600 text-white px-4 py-2.5 shadow-md z-50 sticky top-0">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-sm">
+      <div class="flex items-center gap-2 font-semibold">
+        <i data-lucide="shield-check" class="w-5 h-5 text-amber-200"></i>
+        <span>एडमिन मोड सक्रिय छ (Admin Mode)</span>
+        <span class="hidden sm:inline text-amber-100 font-normal text-xs">— तपाईंले गर्नुभएका परिवर्तनहरू तुरुन्तै सुरक्षित हुनेछन्।</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="openChangePasswordModal()" class="px-3 py-1.5 bg-amber-700 hover:bg-amber-800 rounded-lg text-xs font-medium flex items-center gap-1.5 transition">
+          <i data-lucide="key-round" class="w-3.5 h-3.5"></i>
+          <span>पासवर्ड परिवर्तन</span>
+        </button>
+        <button onclick="logoutAdmin()" class="px-3 py-1.5 bg-white text-amber-800 hover:bg-amber-50 rounded-lg text-xs font-bold flex items-center gap-1.5 shadow-sm transition">
+          <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+          <span>विद्यार्थी मोडमा फर्कनुहोस्</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40 shadow-sm" id="main-header">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <!-- Left: Mobile Hamburger + Brand -->
+      <div class="flex items-center gap-3">
+        <button id="mobile-menu-btn" onclick="toggleMobileSidebar()" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-indigo-500" aria-label="मेनु खोल्नुहोस्">
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+        <div onclick="goHome()" class="flex items-center gap-2.5 cursor-pointer group">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 to-indigo-800 flex items-center justify-center text-white shadow-md group-hover:scale-105 transition-transform">
+            <i data-lucide="book-open-check" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight tracking-tight">लोकसेवा तयारी <span class="text-indigo-600">MCQ</span></h1>
+            <p class="text-[11px] sm:text-xs text-slate-500 hidden sm:block">अनलाइन वस्तुगत प्रश्नोत्तर अभ्यास पोर्टल</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Quick Status / Link Share -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <span id="sync-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-medium px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          प्रत्यक्ष जडित
+        </span>
+        <button onclick="copyShareLink()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-700 hover:text-indigo-700 text-xs sm:text-sm font-medium flex items-center gap-1.5 transition border border-slate-200/80">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">लिंक सेयर गर्नुहोस्</span>
+          <span class="sm:hidden">सेयर</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="mobile-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-40 hidden lg:hidden transition-opacity"></div>
+
+  <!-- Main Workspace Layout -->
+  <div class="flex-1 max-w-7xl w-full mx-auto flex flex-col lg:flex-row">
+    
+    <!-- Sidebar Navigation (Categories / Menus) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-50 w-72 bg-white border-r border-slate-200 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto lg:w-72 lg:shrink-0 transition-transform duration-200 ease-in-out flex flex-col justify-between">
+      <div class="p-4 overflow-y-auto flex-1">
+        <div class="flex items-center justify-between lg:hidden pb-4 mb-4 border-b border-slate-100">
+          <span class="font-bold text-slate-800 text-base">परीक्षा तह / विषयहरू</span>
+          <button onclick="toggleMobileSidebar(false)" class="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100">
+            <i data-lucide="x" class="w-5 h-5"></i>
+          </button>
+        </div>
+
+        <div class="mb-2 px-2 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">परीक्षा मेनु (Categories)</span>
+          <span id="category-count-badge" class="text-xs font-semibold bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full">0</span>
+        </div>
+
+        <!-- Category Menu List -->
+        <nav id="category-list" class="space-y-1.5 mt-2">
+          <!-- Populated dynamically via JS -->
+          <div class="p-4 text-center text-sm text-slate-400">लोड हुँदैछ...</div>
+        </nav>
+
+        <!-- Admin Only: Add New Category Form -->
+        <div id="admin-add-category-box" class="hidden mt-6 pt-5 border-t border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-amber-700 mb-2.5 flex items-center gap-1.5">
+            <i data-lucide="folder-plus" class="w-4 h-4"></i>
+            नयाँ मेनु थप्नुहोस्
+          </h3>
+          <form onsubmit="handleAddCategory(event)" class="space-y-2.5">
+            <input type="text" id="new-category-name" required placeholder="उदा: शिक्षक सेवा, बैंकिङ..." class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            <input type="text" id="new-category-desc" placeholder="संक्षिप्त विवरण (ऐच्छिक)" class="w-full px-3 py-2 text-xs bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+            <button type="submit" class="w-full py-2 px-3 bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold rounded-xl shadow-xs flex items-center justify-center gap-1.5 transition">
+              <i data-lucide="plus" class="w-4 h-4"></i>
+              मेनु सिर्जना गर्नुहोस्
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer Info -->
+      <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+        <div class="bg-indigo-50/80 border border-indigo-100 rounded-xl p-3">
+          <p class="text-xs font-semibold text-indigo-900 mb-1">अभ्यास सुझाव</p>
+          <p class="text-[11px] text-indigo-700 leading-relaxed">हरेक पटक अभ्यास सुरु गर्दा प्रश्न र विकल्पहरूको क्रम स्वतः फेरिनेछ, जसले वास्तविक परीक्षाको तयारीमा मद्दत गर्छ।</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-4 sm:p-6 lg:p-8 min-w-0">
+      
+      <!-- Loading Overlay -->
+      <div id="loading-state" class="flex flex-col items-center justify-center py-20 text-center">
+        <div class="w-12 h-12 border-4 border-indigo-200 border-t-indigo-600 rounded-full animate-spin mb-4"></div>
+        <p class="text-slate-600 font-medium">प्रश्नोत्तर भण्डार लोड हुँदैछ, कृपया प्रतीक्षा गर्नुहोस्...</p>
+      </div>
+
+      <!-- VIEW 1: Category & MCQ Sets Browser -->
+      <div id="view-category-sets" class="hidden animate-fade-in">
+        <!-- Category Header Banner -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 mb-6 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-semibold mb-2">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>चयन गरिएको तह / विषय</span>
+            </div>
+            <h2 id="active-category-title" class="text-2xl sm:text-3xl font-extrabold text-slate-900">खरिदार</h2>
+            <p id="active-category-desc" class="text-sm text-slate-500 mt-1">यस तहका लागि तयार पारिएका नमूना वस्तुगत प्रश्न सेटहरू</p>
+          </div>
+
+          <!-- Admin Action Button: Create New Set -->
+          <div id="admin-create-set-btn-wrap" class="hidden shrink-0">
+            <button onclick="openSetEditorModal()" class="w-full sm:w-auto px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="file-plus-2" class="w-4 h-4"></i>
+              <span>नयाँ MCQ सेट थप्नुहोस्</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sets Grid -->
+        <div id="sets-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+          <!-- Dynamically populated -->
+        </div>
+
+        <!-- Empty Sets State -->
+        <div id="empty-sets-state" class="hidden bg-white rounded-2xl border border-dashed border-slate-300 p-10 text-center">
+          <div class="w-14 h-14 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="folder-open" class="w-7 h-7"></i>
+          </div>
+          <h3 class="text-lg font-bold text-slate-800">यस मेनुमा हाल कुनै MCQ सेट राखिएको छैन</h3>
+          <p class="text-sm text-slate-500 mt-1 max-w-md mx-auto">कृपया बायाँपट्टिको मेनुबाट अर्को तह छान्नुहोस् वा एडमिन लगइन गरी नयाँ प्रश्न सेट थप्नुहोस्।</p>
+        </div>
+      </div>
+
+      <!-- VIEW 2: Active MCQ Quiz Interface -->
+      <div id="view-quiz" class="hidden max-w-3xl mx-auto animate-fade-in">
+        <!-- Top Quiz Bar -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 mb-5 shadow-xs">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <button onclick="confirmExitQuiz()" class="text-xs sm:text-sm font-medium text-slate-500 hover:text-slate-800 flex items-center gap-1.5 py-1 px-2 rounded-lg hover:bg-slate-100 transition">
+              <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              <span>सेट सूचीमा फर्कनुहोस्</span>
+            </button>
+            <span id="quiz-set-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 truncate max-w-[200px] sm:max-w-xs">
+              सेट नाम
+            </span>
+          </div>
+
+          <!-- Progress Bar -->
+          <div class="space-y-1.5">
+            <div class="flex justify-between text-xs font-semibold text-slate-600">
+              <span id="quiz-progress-text">प्रगति: १ / १०</span>
+              <span id="quiz-live-score" class="text-emerald-600">सही उत्तर: ०</span>
+            </div>
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+              <div id="quiz-progress-bar" class="h-full bg-indigo-600 rounded-full transition-all duration-300" style="width: 10%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-8 shadow-sm">
+          <!-- Question Text (No question number prefix, justified clean layout) -->
+          <div class="mb-6">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-indigo-600 mb-2">प्रश्न</span>
+            <h3 id="quiz-question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed text-justify-clean">
+              प्रश्न यहाँ देखिनेछ...
+            </h3>
+            <!-- Question Image Container (Shown only if question has an image) -->
+            <div id="quiz-question-image-wrap" class="hidden mt-4">
+              <div onclick="openImageLightbox()" class="relative inline-block max-w-full rounded-xl overflow-hidden border border-slate-200 bg-slate-50 cursor-zoom-in group shadow-xs">
+                <img id="quiz-question-image" src="" alt="प्रश्नसँग सम्बन्धित तस्बिर" class="max-w-full max-h-[280px] object-contain mx-auto block" />
+                <div class="absolute bottom-2 right-2 bg-slate-900/75 text-white text-[11px] px-2.5 py-1 rounded-lg flex items-center gap-1 opacity-90 group-hover:opacity-100 transition">
+                  <i data-lucide="zoom-in" class="w-3.5 h-3.5"></i>
+                  <span>ठूलो पार्नुहोस्</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Options Container -->
+          <div id="quiz-options-container" class="space-y-3">
+            <!-- 4 Shuffled Options rendered dynamically -->
+          </div>
+
+          <!-- Immediate Feedback Message -->
+          <div id="quiz-feedback-box" class="hidden mt-5 p-3.5 rounded-xl text-sm font-medium flex items-center gap-2.5">
+            <i id="quiz-feedback-icon" data-lucide="check-circle-2" class="w-5 h-5 shrink-0"></i>
+            <span id="quiz-feedback-text"></span>
+          </div>
+
+          <!-- Next Button Footer -->
+          <div class="mt-7 pt-5 border-t border-slate-100 flex justify-end">
+            <button id="quiz-next-btn" onclick="nextQuestion()" disabled class="w-full sm:w-auto px-6 py-3 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2 transition shadow-sm disabled:opacity-40 disabled:cursor-not-allowed bg-indigo-600 hover:bg-indigo-700 text-white">
+              <span id="quiz-next-btn-label">अर्को प्रश्न</span>
+              <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- VIEW 3: Final Scoreboard -->
+      <div id="view-scoreboard" class="hidden max-w-2xl mx-auto animate-fade-in">
+        <div class="bg-white rounded-3xl border border-slate-200 p-6 sm:p-10 shadow-md text-center">
+          <div id="score-trophy-bg" class="w-20 h-20 rounded-3xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-5 shadow-inner">
+            <i data-lucide="award" class="w-11 h-11"></i>
+          </div>
+
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">अभ्यास सम्पन्न भयो!</h2>
+          <p id="score-set-title" class="text-sm text-slate-500 mt-1">सेटको नाम</p>
+
+          <!-- Percentage Circle / Banner -->
+          <div class="my-6 py-5 px-4 rounded-2xl bg-gradient-to-br from-indigo-50 via-slate-50 to-emerald-50 border border-slate-200/80">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-1">तपाईंको कुल प्राप्ताङ्क प्रतिशत</div>
+            <div id="score-percentage" class="text-4xl sm:text-5xl font-black text-indigo-700">८०%</div>
+            <p id="score-remark" class="text-sm font-semibold text-emerald-700 mt-2">उत्कृष्ट नतिजा! तयारी अझै मजबुत बनाउँदै जानुहोस्।</p>
+          </div>
+
+          <!-- Stats Grid -->
+          <div class="grid grid-cols-3 gap-3 sm:gap-4 mb-8">
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="text-xs text-slate-500 font-medium">कुल प्रश्न</div>
+              <div id="score-total" class="text-xl sm:text-2xl font-extrabold text-slate-800 mt-1">१०</div>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs text-emerald-700 font-medium">सही उत्तर</div>
+              <div id="score-correct" class="text-xl sm:text-2xl font-extrabold text-emerald-700 mt-1">८</div>
+            </div>
+            <div class="p-3.5 sm:p-4 rounded-2xl bg-rose-50 border border-rose-200">
+              <div class="text-xs text-rose-700 font-medium">गलत उत्तर</div>
+              <div id="score-wrong" class="text-xl sm:text-2xl font-extrabold text-rose-700 mt-1">२</div>
+            </div>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+            <button onclick="restartCurrentSet()" class="w-full sm:w-auto px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-sm flex items-center justify-center gap-2 transition">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              <span>पुनः अभ्यास गर्नुहोस्</span>
+            </button>
+            <button onclick="exitToCategoryMenu()" class="w-full sm:w-auto px-6 py-3 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl flex items-center justify-center gap-2 transition">
+              <i data-lucide="layout-grid" class="w-4 h-4"></i>
+              <span>मेनुमा फर्कनुहोस्</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- Footer with Discreet Admin Login Trigger -->
+  <footer class="bg-white border-t border-slate-200 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <p>© २०२६ लोकसेवा तयारी MCQ पोर्टल — विद्यार्थी अभ्यासका लागि निर्मित।</p>
+      <div class="flex items-center gap-4">
+        <button id="footer-admin-btn" onclick="openAdminLoginModal()" class="text-slate-400 hover:text-indigo-600 flex items-center gap-1 transition py-1 px-2 rounded-md hover:bg-slate-50">
+          <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+          <span>एडमिन लगइन</span>
+        </button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==================== MODALS ==================== -->
+
+  <!-- 1. Admin Login Modal -->
+  <div id="modal-admin-login" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div class="flex items-center gap-2 text-indigo-700 font-bold text-lg">
+          <i data-lucide="shield" class="w-5 h-5"></i>
+          <h3>एडमिन प्रमाणीकरण (Admin Login)</h3>
+        </div>
+        <button onclick="closeModal('modal-admin-login')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form onsubmit="handleAdminLogin(event)" class="mt-4 space-y-4">
+        <p class="text-xs text-slate-600 leading-relaxed">
+          मेनु र प्रश्न सेटहरू थप्ने, सम्पादन गर्ने वा हटाउने अधिकार केवल एडमिनलाई मात्र छ। कृपया एडमिन पासवर्ड प्रविष्ट गर्नुहोस्।
+        </p>
+
+        <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 flex items-start gap-2">
+          <i data-lucide="info" class="w-4 h-4 shrink-0 mt-0.5 text-amber-600"></i>
+          <span>परीक्षण (Demo) का लागि सुरुवाती पासवर्ड: <strong class="font-mono bg-white px-1.5 py-0.5 rounded border border-amber-300">admin123</strong> (लगइन गरेपछि परिवर्तन गर्न सकिन्छ)</span>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">एडमिन पासवर्ड</label>
+          <input type="password" id="admin-password-input" required placeholder="पासवर्ड लेख्नुहोस्..." class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <p id="admin-login-error" class="hidden text-xs text-rose-600 font-semibold mt-1.5">पासवर्ड मिलेन! कृपया पुनः प्रयास गर्नुहोस्।</p>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-admin-login')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">रद्द गर्नुहोस्</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">लगइन गर्नुहोस्</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 2. Change Admin Password Modal -->
+  <div id="modal-change-password" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-200 animate-fade-in">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <h3 class="font-bold text-lg text-slate-900 flex items-center gap-2">
+          <i data-lucide="key-round" class="w-5 h-5 text-amber-600"></i>
+          एडमिन पासवर्ड परिवर्तन
+        </h3>
+        <button onclick="closeModal('modal-change-password')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="handleChangePassword(event)" class="mt-4 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">नयाँ पासवर्ड (कम्तिमा ४ अक्षर)</label>
+          <input type="password" id="new-admin-pass" minlength="4" required placeholder="नयाँ पासवर्ड राख्नुहोस्" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">नयाँ पासवर्ड पुनः पुष्टि गर्नुहोस्</label>
+          <input type="password" id="confirm-admin-pass" minlength="4" required placeholder="फेरि त्यही पासवर्ड लेख्नुहोस्" class="w-full px-3.5 py-2.5 border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" onclick="closeModal('modal-change-password')" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-100">रद्द</button>
+          <button type="submit" class="px-5 py-2 rounded-xl text-sm font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm">सुरक्षित गर्नुहोस्</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. Admin MCQ Set & Questions Editor Modal -->
+  <div id="modal-set-editor" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl border border-slate-200 animate-fade-in my-auto">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between shrink-0">
+        <div>
+          <h3 id="set-editor-modal-title" class="font-bold text-lg text-slate-900">नयाँ MCQ सेट सिर्जना गर्नुहोस्</h3>
+          <p class="text-xs text-slate-500">मेनु: <span id="editor-category-name" class="font-semibold text-indigo-600"></span></p>
+        </div>
+        <button onclick="closeModal('modal-set-editor')" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Modal Scrollable Body -->
+      <div class="p-5 overflow-y-auto space-y-6 flex-1">
+        <input type="hidden" id="editing-set-id" value="" />
+        
+        <!-- Set Metadata -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">MCQ सेटको नाम *</label>
+            <input type="text" id="set-title-input" placeholder="उदा: सामान्य ज्ञान सेट - १" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">सेटको विषय / विवरण</label>
+            <input type="text" id="set-subtitle-input" placeholder="उदा: नेपालको भूगोल र इतिहास" class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+
+        <!-- Add Single Question Form -->
+        <div class="border border-indigo-200 bg-indigo-50/40 rounded-2xl p-4">
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="text-sm font-bold text-indigo-900 flex items-center gap-1.5">
+              <i data-lucide="help-circle" class="w-4 h-4 text-indigo-600"></i>
+              <span id="q-form-heading">सेटमा प्रश्न थप्नुहोस्</span>
+            </h4>
+            <button type="button" onclick="toggleBulkImport()" class="text-xs font-semibold text-indigo-600 hover:underline flex items-center gap-1">
+              <i data-lucide="file-json" class="w-3.5 h-3.5"></i>
+              <span>JSON बाट एकैपटक थप्नुहोस्</span>
+            </button>
+          </div>
+
+          <!-- Bulk JSON Import Box (Hidden by default) -->
+          <div id="bulk-import-box" class="hidden mb-4 p-3 bg-white rounded-xl border border-indigo-200 space-y-2">
+            <p class="text-xs text-slate-600">तलको ढाँचा (JSON Array) मा प्रश्नहरू पेस्ट गरी 'आयात गर्नुहोस्' थिच्नुहोस् (correctIndex: 0 देखि 3 सम्म):</p>
+            <textarea id="bulk-json-input" rows="4" class="w-full p-2.5 text-xs font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder='[{"question":"नेपालको क्षेत्रफल कति छ?","options":["१,४७,१८१ व.कि.मि.","१,४७,५१६ व.कि.मि.","१,४८,१८१ व.कि.मि.","१,४६,५१६ व.कि.मि."],"correctIndex":1}]'></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" onclick="toggleBulkImport()" class="px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-100 rounded-lg">बन्द</button>
+              <button type="button" onclick="handleBulkJsonImport()" class="px-3 py-1.5 text-xs font-bold bg-indigo-600 text-white rounded-lg hover:bg-indigo-700">प्रश्नहरू आयात गर्नुहोस्</button>
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">प्रश्न लेख्नुहोस् *</label>
+              <textarea id="q-text-input" rows="2" placeholder="यहाँ वस्तुगत प्रश्न टाइप गर्नुहोस्..." class="w-full px-3.5 py-2 bg-white border border-slate-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"></textarea>
+            </div>
+
+            <!-- Question Image (Optional: File Upload or URL) -->
+            <div class="bg-white p-3 rounded-xl border border-slate-200 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <label class="text-xs font-semibold text-slate-700 flex items-center gap-1.5">
+                  <i data-lucide="image" class="w-3.5 h-3.5 text-indigo-600"></i>
+                  <span>प्रश्नसँग सम्बन्धित तस्बिर (इमेज) - ऐच्छिक</span>
+                </label>
+                <button type="button" id="q-remove-img-btn" onclick="clearQuestionImage()" class="hidden text-xs font-semibold text-rose-600 hover:underline flex items-center gap-1">
+                  <i data-lucide="trash-2" class="w-3 h-3"></i>
+                  <span>तस्बिर हटाउनुहोस्</span>
+                </button>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">डिभाइसबाट अपलोड गर्नुहोस् (स्वतः कम्प्रेस हुने)</label>
+                  <input type="file" id="q-img-file" accept="image/*" onchange="handleQuestionImageUpload(event)" class="block w-full text-xs text-slate-600 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block text-[11px] text-slate-500 mb-1">अथवा सिधा इमेज लिंक (Image URL) राख्नुहोस्</label>
+                  <input type="url" id="q-img-url" oninput="handleQuestionImageUrlInput(this.value)" placeholder="https://example.com/diagram.png" class="w-full px-3 py-1.5 bg-slate-50 border border-slate-300 rounded-lg text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:bg-white" />
+                </div>
+              </div>
+
+              <!-- Live Image Preview -->
+              <div id="q-img-preview-wrap" class="hidden pt-1">
+                <div class="inline-block rounded-lg border border-slate-200 bg-slate-50 p-1.5">
+                  <img id="q-img-preview" src="" alt="Preview" class="max-h-28 max-w-full object-contain rounded" />
+                </div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                <input type="radio" name="correct-opt" value="0" checked class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" title="सही उत्तर छान्नुहोस्" />
+                <input type="text" id="q-opt-0" placeholder="विकल्प क (पहिलो)" class="w-full text-sm focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                <input type="radio" name="correct-opt" value="1" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" title="सही उत्तर छान्नुहोस्" />
+                <input type="text" id="q-opt-1" placeholder="विकल्प ख (दोस्रो)" class="w-full text-sm focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                <input type="radio" name="correct-opt" value="2" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" title="सही उत्तर छान्नुहोस्" />
+                <input type="text" id="q-opt-2" placeholder="विकल्प ग (तेस्रो)" class="w-full text-sm focus:outline-none" />
+              </div>
+              <div class="flex items-center gap-2 bg-white p-2 rounded-xl border border-slate-200">
+                <input type="radio" name="correct-opt" value="3" class="w-4 h-4 text-emerald-600 focus:ring-emerald-500" title="सही उत्तर छान्नुहोस्" />
+                <input type="text" id="q-opt-3" placeholder="विकल्प घ (चौथो)" class="w-full text-sm focus:outline-none" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1">
+              <span class="text-[11px] text-slate-500">* सही उत्तरको अगाडि रहेको गोलो चिन्ह (Radio button) मा टिक लगाउनुहोस्।</span>
+              <button type="button" onclick="addOrUpdateQuestionInDraft()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold rounded-xl shadow-xs flex items-center gap-1.5 transition">
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                <span id="q-add-btn-text">सूचीमा प्रश्न थप्नुहोस्</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Draft Questions List -->
+        <div>
+          <div class="flex items-center justify-between mb-2.5">
+            <h4 class="text-sm font-bold text-slate-800">यस सेटमा रहेका प्रश्नहरू (<span id="draft-q-count">0</span>)</h4>
+          </div>
+          <div id="draft-questions-list" class="space-y-2.5 max-h-60 overflow-y-auto pr-1">
+            <!-- Draft questions rendered here -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-5 py-4 border-t border-slate-200 bg-slate-50 rounded-b-2xl flex items-center justify-end gap-2.5 shrink-0">
+        <button type="button" onclick="closeModal('modal-set-editor')" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-600 hover:bg-slate-200/70 transition">रद्द गर्नुहोस्</button>
+        <button type="button" onclick="saveSetToDatabase()" class="px-6 py-2.5 rounded-xl text-sm font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm flex items-center gap-2 transition">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span>सम्पूर्ण सेट सुरक्षित गर्नुहोस्</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. Custom Confirmation Dialog (Replaces browser confirm()) -->
+  <div id="modal-confirm" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 animate-fade-in text-center">
+      <div class="w-12 h-12 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center mx-auto mb-3">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="text-lg font-bold text-slate-900">के तपाईं निश्चित हुनुहुन्छ?</h3>
+      <p id="confirm-message" class="text-sm text-slate-600 mt-1.5">यो कार्य पछि फिर्ता गर्न सकिने छैन।</p>
+      <div class="flex items-center justify-center gap-3 mt-6">
+        <button onclick="closeModal('modal-confirm')" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 transition">होइन, रद्द गर्नुहोस्</button>
+        <button id="confirm-yes-btn" class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold bg-rose-600 hover:bg-rose-700 text-white shadow-sm transition">हो, अगाडि बढ्नुहोस्</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 text-sm font-medium border border-slate-700">
+      <i id="toast-icon" data-lucide="check-circle" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+      <span id="toast-message">सफलतापूर्वक सम्पन्न भयो।</span>
+    </div>
+  </div>
+
+  <!-- 5. Image Lightbox Modal for Fullscreen Inspection -->
+  <div id="modal-image-lightbox" onclick="closeModal('modal-image-lightbox')" class="fixed inset-0 bg-slate-950/85 backdrop-blur-xs z-50 hidden flex items-center justify-center p-4 cursor-zoom-out">
+    <div class="relative max-w-4xl max-h-[90vh] flex flex-col items-center" onclick="event.stopPropagation()">
+      <button onclick="closeModal('modal-image-lightbox')" class="self-end mb-2 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition">
+        <i data-lucide="x" class="w-4 h-4"></i>
+        <span>बन्द गर्नुहोस्</span>
+      </button>
+      <img id="lightbox-img" src="" alt="पूर्ण आकारको तस्बिर" class="max-w-full max-h-[82vh] object-contain rounded-xl bg-white p-1 shadow-2xl" />
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & APP LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc, addDoc, updateDoc, deleteDoc, onSnapshot, collection } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    // Environment & Firebase Setup
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'loksewa-mcq-portal';
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+
+    // Application State
+    let state = {
+      isAdmin: false,
+      adminPassword: 'admin123',
+      categories: [],
+      sets: [],
+      activeCategoryId: null,
+      // Quiz Runtime State
+      quiz: {
+        set: null,
+        questions: [],
+        currentIndex: 0,
+        score: 0,
+        answered: false
+      },
+      // Editor Draft State
+      editor: {
+        setId: null,
+        questions: [],
+        editingQuestionIndex: null,
+        currentImageData: ''
+      }
+    };
+
+    // Sample embedded SVG diagram for IQ/Visual Question demonstration
+    const SAMPLE_IQ_TRIANGLE_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" width="320" height="190" viewBox="0 0 320 190">
+        <rect width="320" height="190" fill="#f8fafc" rx="12"/>
+        <polygon points="160,22 55,162 265,162" fill="#e0e7ff" stroke="#4f46e5" stroke-width="3"/>
+        <line x1="160" y1="22" x2="160" y2="162" stroke="#4f46e5" stroke-width="2.5"/>
+        <line x1="107" y1="92" x2="213" y2="92" stroke="#4f46e5" stroke-width="2.5"/>
+        <text x="160" y="182" font-family="sans-serif" font-size="13" font-weight="bold" fill="#334155" text-anchor="middle">चित्र: त्रिभुज गणना (IQ)</text>
+      </svg>
+    `);
+
+    // Rich Default Nepali Lok Sewa Seed Data
+    const DEFAULT_CATEGORIES = [
+      { id: 'cat_kharidar', name: 'खरिदार', description: 'राजपत्र अनङ्कित द्वितीय श्रेणी (अप्राविधिक) तयारी प्रश्नोत्तर', order: 1 },
+      { id: 'cat_nasu', name: 'नायव सुब्बा', description: 'राजपत्र अनङ्कित प्रथम श्रेणी (प्रशासन/लेखा/राजस्व) तयारी', order: 2 },
+      { id: 'cat_adhikrit', name: 'अधिकृत', description: 'राजपत्राङ्कित तृतीय श्रेणी (शाखा अधिकृत) प्रथम पत्र तयारी', order: 3 },
+      { id: 'cat_computer', name: 'कम्प्यूटर अपरेटर', description: 'विविध सेवा कम्प्यूटर अपरेटर तथा सहायक कम्प्यूटर अपरेटर', order: 4 }
+    ];
+
+    const DEFAULT_SETS = [
+      {
+        id: 'set_kharidar_gk_1',
+        categoryId: 'cat_kharidar',
+        title: 'सामान्य ज्ञान (नेपालको भूगोल र इतिहास)',
+        subtitle: 'खरिदार प्रथम पत्र विशेष अभ्यास सेट',
+        questions: [
+          {
+            question: 'नेपालको कुल क्षेत्रफल कति वर्ग किलोमिटर रहेको छ?',
+            options: ['१,४७,५१६ वर्ग कि.मि.', '१,४७,१८१ वर्ग कि.मि.', '१,४८,५१६ वर्ग कि.मि.', '१,४६,१८१ वर्ग कि.मि.'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपालको सबैभन्दा गहिरो ताल कुन हो?',
+            options: ['शे-फोक्सुण्डो ताल', 'रारा ताल', 'तिलिचो ताल', 'फेवा ताल'],
+            correctIndex: 0
+          },
+          {
+            question: 'लिच्छविकालमा प्रचलित करमध्ये "भाग" कर केसँग सम्बन्धित थियो?',
+            options: ['कृषि उत्पादनमा लाग्ने कर', 'पशुपालनमा लाग्ने कर', 'वाणिज्य व्यापारमा लाग्ने कर', 'जग्गा किनबेचमा लाग्ने कर'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपालको संविधान २०७२ कहिले जारी भएको हो?',
+            options: ['वि.सं. २०७२ असोज ३ गते', 'वि.सं. २०७२ वैशाख १२ गते', 'वि.सं. २०७२ जेठ १५ गते', 'वि.सं. २०७२ माघ ७ गते'],
+            correctIndex: 0
+          },
+          {
+            question: 'सगरमाथाको नयाँ उचाइ कति कायम गरिएको छ?',
+            options: ['८,८४८.८६ मिटर', '८,८४८.०० मिटर', '८,८५०.०० मिटर', '८,८४९.८६ मिटर'],
+            correctIndex: 0
+          }
+        ]
+      },
+      {
+        id: 'set_kharidar_mgmt_1',
+        categoryId: 'cat_kharidar',
+        title: 'कार्यालय सञ्चालन तथा सार्वजनिक सेवा प्रवाह',
+        subtitle: 'दर्ता, चलानी, फाइलिङ र नागरिक वडापत्र सम्बन्धी प्रश्नहरू',
+        questions: [
+          {
+            question: 'कार्यालयमा प्राप्त भएका चिठीपत्रहरूको प्रारम्भिक अभिलेख राख्ने कार्यलाई के भनिन्छ?',
+            options: ['दर्ता (Registration)', 'चलानी (Dispatch)', 'टिप्पणी (Memo)', 'फाइलिङ (Filing)'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपालमा क्षतिपूर्ति सहितको नागरिक वडापत्रको सुरुवात कहिलेदेखि भएको हो?',
+            options: ['वि.सं. २०७० वैशाख २ गते', 'वि.सं. २०६४ साउन १ गते', 'वि.सं. २०७२ असोज ३ गते', 'वि.सं. २०६८ माघ १ गते'],
+            correctIndex: 0
+          },
+          {
+            question: 'सङ्घीय निजामती सेवामा राजपत्र अनङ्कित द्वितीय श्रेणी कुन पद हो?',
+            options: ['खरिदार', 'नायव सुब्बा', 'मुखिया', 'शाखा अधिकृत'],
+            correctIndex: 0
+          },
+          {
+            question: 'फाइलिङको सबैभन्दा वैज्ञानिक र आधुनिक तरिका कुनलाई मानिन्छ?',
+            options: ['विषयगत र वर्णानुक्रमिक मिश्रित प्रणाली', 'पोका पारेर राख्ने प्रणाली', 'तारमा उनेर राख्ने प्रणाली', 'बाकसमा थन्क्याउने प्रणाली'],
+            correctIndex: 0
+          },
+          {
+            question: 'सुशासन (व्यवस्थापन तथा सञ्चालन) ऐन, २०६४ अनुसार मन्त्रालयको प्रशासनिक प्रमुख को हुन्छ?',
+            options: ['सचिव', 'मन्त्री', 'सहसचिव', 'मुख्यसचिव'],
+            correctIndex: 0
+          }
+        ]
+      },
+      {
+        id: 'set_nasu_const_1',
+        categoryId: 'cat_nasu',
+        title: 'नेपालको संविधान र शासन प्रणाली',
+        subtitle: 'मौलिक हक, राज्यका निर्देशक सिद्धान्त र सङ्घीय संरचना',
+        questions: [
+          {
+            question: 'नेपालको संविधानको कुन भागमा मौलिक हक र कर्तव्यको व्यवस्था गरिएको छ?',
+            options: ['भाग ३', 'भाग २', 'भाग ४', 'भाग ५'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपालको संविधान अनुसार राज्यशक्तिको प्रयोग कसले गर्दछ?',
+            options: ['सङ्घ, प्रदेश र स्थानीय तहले', 'सङ्घीय संसदले मात्र', 'नेपाल सरकारले मात्र', 'सर्वोच्च अदालत र कार्यपालिकाले'],
+            correctIndex: 0
+          },
+          {
+            question: 'सङ्घीय संसदको माथिल्लो सदन (राष्ट्रिय सभा) मा कति सदस्य रहने व्यवस्था छ?',
+            options: ['५९ जना', '२७५ जना', '६० जना', '५६ जना'],
+            correctIndex: 0
+          },
+          {
+            question: 'संवैधानिक परिषद्को अध्यक्ष को रहने संवैधानिक व्यवस्था छ?',
+            options: ['प्रधानमन्त्री', 'राष्ट्रपति', 'प्रधानन्यायाधीश', 'सभामुख'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपालको संविधानमा कतिवटा मौलिक हकहरूको व्यवस्था गरिएको छ?',
+            options: ['३१ वटा', '३० वटा', '३२ वटा', '२८ वटा'],
+            correctIndex: 0
+          }
+        ]
+      },
+      {
+        id: 'set_adhikrit_1',
+        categoryId: 'cat_adhikrit',
+        title: 'सार्वजनिक व्यवस्थापन तथा समसामयिक मामिला',
+        subtitle: 'शाखा अधिकृत प्रथम पत्र (शासन प्रणाली र विकास)',
+        questions: [
+          {
+            question: 'नयाँ सार्वजनिक व्यवस्थापन (New Public Management - NPM) को अवधारणा कुन दशकमा विकास भएको हो?',
+            options: ['सन् १९८० को दशक', 'सन् १९५० को दशक', 'सन् २००० को दशक', 'सन् १९६० को दशक'],
+            correctIndex: 0
+          },
+          {
+            question: 'दिगो विकास लक्ष्य (SDGs) ले कुन अवधिलाई समेटेको छ?',
+            options: ['सन् २०१६ देखि २०३० सम्म', 'सन् २००० देखि २०१५ सम्म', 'सन् २०२० देखि २०३५ सम्म', 'सन् २०१५ देखि २०२५ सम्म'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपालको सोह्रौँ योजना (आ.व. २०८१/८२ - २०८५/८६) को मुख्य सोच के रहेको छ?',
+            options: ['सुशासन, सामाजिक न्याय र समृद्धि', 'समृद्ध नेपाल, सुखी नेपाली', 'दिगो आर्थिक विकास र गरिबी निवारण', 'समावेशी विकास र आत्मनिर्भर अर्थतन्त्र'],
+            correctIndex: 0
+          },
+          {
+            question: 'नेपाल कहिलेसम्म विकासशील राष्ट्र (Developing Country) मा स्तरोन्नति हुने लक्ष्य छ?',
+            options: ['सन् २०२६ नोभेम्बर', 'सन् २०३० डिसेम्बर', 'सन् २०२५ जनवरी', 'सन् २०२८ जुलाई'],
+            correctIndex: 0
+          },
+          {
+            question: 'आर्थिक सर्वेक्षण र बजेट वक्तव्य सङ्घीय संसदमा कसले प्रस्तुत गर्दछ?',
+            options: ['अर्थमन्त्री', 'प्रधानमन्त्री', 'राष्ट्रिय योजना आयोगको उपाध्यक्ष', 'नेपाल राष्ट्र बैंकको गभर्नर'],
+            correctIndex: 0
+          },
+          {
+            question: 'तल दिइएको चित्रमा जम्मा कतिवटा त्रिभुज (Triangles) रहेका छन्? गणना गर्नुहोस्।',
+            image: SAMPLE_IQ_TRIANGLE_SVG,
+            options: ['६ वटा', '४ वटा', '५ वटा', '८ वटा'],
+            correctIndex: 0
+          }
+        ]
+      },
+      {
+        id: 'set_computer_1',
+        categoryId: 'cat_computer',
+        title: 'कम्प्यूटर आधारभूत ज्ञान र अपरेटिङ सिस्टम',
+        subtitle: 'कम्प्यूटर अपरेटर विशेष वस्तुगत प्रश्नोत्तर',
+        questions: [
+          {
+            question: 'कम्प्यूटरको मस्तिष्क (Brain of Computer) भनेर कुन भागलाई चिनिन्छ?',
+            options: ['CPU (Central Processing Unit)', 'RAM (Random Access Memory)', 'Hard Disk Drive', 'Motherboard'],
+            correctIndex: 0
+          },
+          {
+            question: 'MS Word मा चयन गरिएको अक्षरलाई Bold बनाउन कुन Shortcut Key प्रयोग गरिन्छ?',
+            options: ['Ctrl + B', 'Ctrl + U', 'Ctrl + I', 'Ctrl + Shift + B'],
+            correctIndex: 0
+          },
+          {
+            question: 'तलका मध्ये कुन Volatile Memory (अस्थायी मेमोरी) को उदाहरण हो?',
+            options: ['RAM', 'ROM', 'SSD', 'CD-ROM'],
+            correctIndex: 0
+          },
+          {
+            question: '१ बाइट (1 Byte) बराबर कति बिट (Bits) हुन्छ?',
+            options: ['८ बिट (8 Bits)', '४ बिट (4 Bits)', '१६ बिट (16 Bits)', '१०२४ बिट (1024 Bits)'],
+            correctIndex: 0
+          },
+          {
+            question: 'MS Excel मा कुनै पनि फर्मुला (Formula) कुन चिन्हबाट सुरु हुन्छ?',
+            options: ['=', '+', '#', '@'],
+            correctIndex: 0
+          }
+        ]
+      }
+    ];
+
+    // Initialize Firebase and Data Sync
+    async function initApp() {
+      lucide.createIcons();
+      try {
+        if (typeof __firebase_config !== 'undefined' && __firebase_config) {
+          const firebaseConfig = JSON.parse(__firebase_config);
+          const app = initializeApp(firebaseConfig);
+          auth = getAuth(app);
+          db = getFirestore(app);
+
+          if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+            await signInWithCustomToken(auth, __initial_auth_token);
+          } else {
+            await signInAnonymously(auth);
+          }
+
+          onAuthStateChanged(auth, async (user) => {
+            if (user) {
+              currentUser = user;
+              await ensureSeedDataAndListen();
+            }
+          });
+        } else {
+          // Fallback local mode if no firebase config
+          loadFallbackData();
+        }
+      } catch (err) {
+        console.error("Firebase init error:", err);
+        loadFallbackData();
+      }
+    }
+
+    function loadFallbackData() {
+      state.categories = [...DEFAULT_CATEGORIES];
+      state.sets = [...DEFAULT_SETS];
+      state.activeCategoryId = state.categories[0]?.id || null;
+      document.getElementById('loading-state').classList.add('hidden');
+      renderSidebar();
+      showCategoryView(state.activeCategoryId);
+    }
+
+    async function ensureSeedDataAndListen() {
+      if (!currentUser || !db) return;
+
+      const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'settings');
+      const catsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+      const setsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'mcq_sets');
+
+      try {
+        const configSnap = await getDoc(configDocRef);
+        if (!configSnap.exists()) {
+          // Initialize default password & seed categories + sets
+          await setDoc(configDocRef, { adminPassword: 'admin123', seeded: true });
+          for (const cat of DEFAULT_CATEGORIES) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
+          }
+          for (const s of DEFAULT_SETS) {
+            await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'mcq_sets', s.id), s);
+          }
+        }
+      } catch (e) {
+        console.warn("Seed check warning:", e);
+      }
+
+      // Listen to Config (Admin Password)
+      onSnapshot(configDocRef, (snap) => {
+        if (snap.exists() && snap.data().adminPassword) {
+          state.adminPassword = snap.data().adminPassword;
+        }
+      }, (err) => console.error("Config snapshot error:", err));
+
+      // Listen to Categories
+      onSnapshot(catsColRef, (snapshot) => {
+        const cats = [];
+        snapshot.forEach(d => cats.push({ id: d.id, ...d.data() }));
+        cats.sort((a, b) => (a.order || 99) - (b.order || 99));
+        state.categories = cats;
+
+        if (!state.activeCategoryId || !cats.some(c => c.id === state.activeCategoryId)) {
+          state.activeCategoryId = cats[0]?.id || null;
+        }
+
+        document.getElementById('loading-state').classList.add('hidden');
+        renderSidebar();
+        if (document.getElementById('view-quiz').classList.contains('hidden') &&
+            document.getElementById('view-scoreboard').classList.contains('hidden')) {
+          showCategoryView(state.activeCategoryId);
+        }
+      }, (err) => {
+        console.error("Categories listener error:", err);
+        loadFallbackData();
+      });
+
+      // Listen to MCQ Sets
+      onSnapshot(setsColRef, (snapshot) => {
+        const sets = [];
+        snapshot.forEach(d => sets.push({ id: d.id, ...d.data() }));
+        state.sets = sets;
+
+        renderSidebar();
+        if (document.getElementById('view-quiz').classList.contains('hidden') &&
+            document.getElementById('view-scoreboard').classList.contains('hidden')) {
+          showCategoryView(state.activeCategoryId);
+        }
+      }, (err) => console.error("Sets listener error:", err));
+    }
+
+    // ==================== NAVIGATION & UI RENDERING ====================
+
+    window.toggleMobileSidebar = function(forceState) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('mobile-backdrop');
+      const isOpen = !sidebar.classList.contains('-translate-x-full');
+      const shouldOpen = typeof forceState === 'boolean' ? forceState : !isOpen;
+
+      if (shouldOpen) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    };
+
+    window.goHome = function() {
+      if (state.categories.length > 0) {
+        selectCategory(state.categories[0].id);
+      }
+    };
+
+    window.selectCategory = function(catId) {
+      state.activeCategoryId = catId;
+      toggleMobileSidebar(false);
+      renderSidebar();
+      showCategoryView(catId);
+    };
+
+    function renderSidebar() {
+      const listEl = document.getElementById('category-list');
+      const countBadge = document.getElementById('category-count-badge');
+      countBadge.textContent = toNepaliDigits(state.categories.length);
+
+      if (state.categories.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 p-3 text-center">कुनै मेनु उपलब्ध छैन।</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.categories.map(cat => {
+        const isActive = cat.id === state.activeCategoryId;
+        const setCount = state.sets.filter(s => s.categoryId === cat.id).length;
+
+        return `
+          <div class="group flex items-center justify-between rounded-xl transition-all ${
+            isActive 
+              ? 'bg-indigo-600 text-white shadow-sm font-bold' 
+              : 'text-slate-700 hover:bg-slate-100 font-medium'
+          }">
+            <button onclick="selectCategory('${cat.id}')" class="flex-1 flex items-center justify-between px-3.5 py-3 text-left text-sm min-w-0">
+              <span class="truncate pr-2">${escapeHtml(cat.name)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full shrink-0 ${
+                isActive ? 'bg-indigo-500 text-white' : 'bg-slate-200/80 text-slate-600'
+              }">${toNepaliDigits(setCount)}</span>
+            </button>
+            ${state.isAdmin ? `
+              <button onclick="confirmDeleteCategory('${cat.id}', '${escapeHtml(cat.name)}')" title="मेनु हटाउनुहोस्" class="p-2 mr-1 rounded-lg ${
+                isActive ? 'text-indigo-200 hover:text-white hover:bg-indigo-700' : 'text-slate-400 hover:text-rose-600 hover:bg-rose-50'
+              } transition">
+                <i data-lucide="trash-2" class="w-4 h-4"></i>
+              </button>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function showCategoryView(catId) {
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-scoreboard').classList.add('hidden');
+      document.getElementById('view-category-sets').classList.remove('hidden');
+
+      const category = state.categories.find(c => c.id === catId);
+      const titleEl = document.getElementById('active-category-title');
+      const descEl = document.getElementById('active-category-desc');
+      const gridEl = document.getElementById('sets-grid');
+      const emptyEl = document.getElementById('empty-sets-state');
+
+      if (!category) {
+        titleEl.textContent = 'मेनु छान्नुहोस्';
+        descEl.textContent = '';
+        gridEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+
+      titleEl.textContent = category.name;
+      descEl.textContent = category.description || 'यस विषय अन्तर्गत अभ्यासका लागि तयार पारिएका वस्तुगत प्रश्न सेटहरू';
+
+      const matchingSets = state.sets.filter(s => s.categoryId === catId);
+
+      if (matchingSets.length === 0) {
+        gridEl.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+      } else {
+        emptyEl.classList.add('hidden');
+        gridEl.innerHTML = matchingSets.map(set => {
+          const qCount = (set.questions || []).length;
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs hover:shadow-md hover:border-indigo-200 transition-all flex flex-col justify-between">
+              <div>
+                <div class="flex items-start justify-between gap-2 mb-3">
+                  <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-xs font-bold border border-emerald-100">
+                    <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+                    कुल प्रश्न: ${toNepaliDigits(qCount)}
+                  </span>
+
+                  ${state.isAdmin ? `
+                    <div class="flex items-center gap-1">
+                      <button onclick="openSetEditorModal('${set.id}')" title="सेट सम्पादन गर्नुहोस्" class="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition">
+                        <i data-lucide="edit-3" class="w-4 h-4"></i>
+                      </button>
+                      <button onclick="confirmDeleteSet('${set.id}', '${escapeHtml(set.title)}')" title="सेट हटाउनुहोस्" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition">
+                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+
+                <h3 class="text-lg font-bold text-slate-900 leading-snug mb-1.5">${escapeHtml(set.title)}</h3>
+                <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 mb-5">${escapeHtml(set.subtitle || 'वस्तुगत बहुवैकल्पिक प्रश्नोत्तर अभ्यास सेट')}</p>
+              </div>
+
+              <button onclick="startQuiz('${set.id}')" ${qCount === 0 ? 'disabled' : ''} class="w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-400 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-xs transition">
+                <i data-lucide="play" class="w-4 h-4 fill-current"></i>
+                <span>${qCount === 0 ? 'प्रश्न राखिएको छैन' : 'अभ्यास सुरु गर्नुहोस्'}</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    // ==================== INTERACTIVE MCQ QUIZ ENGINE ====================
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    window.startQuiz = function(setId) {
+      const targetSet = state.sets.find(s => s.id === setId);
+      if (!targetSet || !targetSet.questions || targetSet.questions.length === 0) {
+        showToast('यस सेटमा अभ्यासका लागि प्रश्नहरू उपलब्ध छैनन्।', 'error');
+        return;
+      }
+
+      // Deep clone and shuffle questions AND options
+      const preparedQuestions = shuffleArray(targetSet.questions).map(q => {
+        const optionObjects = q.options.map((optText, idx) => ({
+          text: optText,
+          isCorrect: idx === Number(q.correctIndex)
+        }));
+        return {
+          question: q.question,
+          image: q.image || '',
+          options: shuffleArray(optionObjects)
+        };
+      });
+
+      state.quiz = {
+        set: targetSet,
+        questions: preparedQuestions,
+        currentIndex: 0,
+        score: 0,
+        answered: false
+      };
+
+      document.getElementById('view-category-sets').classList.add('hidden');
+      document.getElementById('view-scoreboard').classList.add('hidden');
+      document.getElementById('view-quiz').classList.remove('hidden');
+
+      document.getElementById('quiz-set-badge').textContent = targetSet.title;
+      renderCurrentQuestion();
+    };
+
+    function renderCurrentQuestion() {
+      const { questions, currentIndex, score } = state.quiz;
+      const total = questions.length;
+      const currentQ = questions[currentIndex];
+      state.quiz.answered = false;
+
+      // Update Progress
+      const percent = Math.round(((currentIndex + 1) / total) * 100);
+      document.getElementById('quiz-progress-text').textContent = `प्रगति: ${toNepaliDigits(currentIndex + 1)} / ${toNepaliDigits(total)}`;
+      document.getElementById('quiz-live-score').textContent = `सही उत्तर: ${toNepaliDigits(score)}`;
+      document.getElementById('quiz-progress-bar').style.width = `${percent}%`;
+
+      // Question text (Strictly no question number prefix)
+      document.getElementById('quiz-question-text').textContent = currentQ.question;
+
+      // Question image rendering (if present)
+      const imgWrap = document.getElementById('quiz-question-image-wrap');
+      const imgEl = document.getElementById('quiz-question-image');
+      if (currentQ.image) {
+        imgEl.src = currentQ.image;
+        imgWrap.classList.remove('hidden');
+      } else {
+        imgEl.src = '';
+        imgWrap.classList.add('hidden');
+      }
+
+      // Reset Feedback & Next Button
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      feedbackBox.classList.add('hidden');
+      
+      const nextBtn = document.getElementById('quiz-next-btn');
+      nextBtn.disabled = true;
+      document.getElementById('quiz-next-btn-label').textContent = (currentIndex === total - 1) ? 'नतिजा हेर्नुहोस्' : 'अर्को प्रश्न';
+
+      // Render 4 Options
+      const labels = ['क', 'ख', 'ग', 'घ'];
+      const optionsContainer = document.getElementById('quiz-options-container');
+      optionsContainer.innerHTML = currentQ.options.map((opt, idx) => `
+        <button type="button" onclick="handleOptionSelect(${idx})" id="opt-btn-${idx}" class="w-full text-left p-3.5 sm:p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition-all flex items-start gap-3.5 group">
+          <span id="opt-badge-${idx}" class="w-7 h-7 rounded-lg bg-slate-100 text-slate-700 group-hover:bg-indigo-600 group-hover:text-white font-bold text-xs flex items-center justify-center shrink-0 mt-0.5 transition-colors">
+            ${labels[idx] || idx + 1}
+          </span>
+          <span class="text-sm sm:text-base font-medium text-slate-800 leading-relaxed text-justify-clean flex-1">
+            ${escapeHtml(opt.text)}
+          </span>
+          <span id="opt-status-icon-${idx}" class="shrink-0 mt-0.5 hidden"></span>
+        </button>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    window.handleOptionSelect = function(selectedIdx) {
+      if (state.quiz.answered) return;
+      state.quiz.answered = true;
+
+      const currentQ = state.quiz.questions[state.quiz.currentIndex];
+      const chosenOption = currentQ.options[selectedIdx];
+      const isCorrect = chosenOption.isCorrect;
+
+      if (isCorrect) {
+        state.quiz.score += 1;
+        document.getElementById('quiz-live-score').textContent = `सही उत्तर: ${toNepaliDigits(state.quiz.score)}`;
+      }
+
+      // Style all buttons: lock interaction, highlight correct in green, wrong choice in red
+      currentQ.options.forEach((opt, idx) => {
+        const btn = document.getElementById(`opt-btn-${idx}`);
+        const badge = document.getElementById(`opt-badge-${idx}`);
+        const statusIcon = document.getElementById(`opt-status-icon-${idx}`);
+
+        btn.disabled = true;
+        btn.classList.remove('hover:border-indigo-400', 'hover:bg-indigo-50/40');
+
+        if (opt.isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-emerald-500', 'bg-emerald-50');
+          badge.classList.remove('bg-slate-100', 'text-slate-700');
+          badge.classList.add('bg-emerald-600', 'text-white');
+          statusIcon.innerHTML = `<i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-600"></i>`;
+          statusIcon.classList.remove('hidden');
+        } else if (idx === selectedIdx && !isCorrect) {
+          btn.classList.remove('border-slate-200', 'bg-white');
+          btn.classList.add('border-rose-500', 'bg-rose-50');
+          badge.classList.remove('bg-slate-100', 'text-slate-700');
+          badge.classList.add('bg-rose-600', 'text-white');
+          statusIcon.innerHTML = `<i data-lucide="x-circle" class="w-5 h-5 text-rose-600"></i>`;
+          statusIcon.classList.remove('hidden');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      // Show Feedback Banner
+      const feedbackBox = document.getElementById('quiz-feedback-box');
+      const feedbackText = document.getElementById('quiz-feedback-text');
+      const feedbackIcon = document.getElementById('quiz-feedback-icon');
+
+      feedbackBox.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-800', 'border-emerald-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      if (isCorrect) {
+        feedbackBox.classList.add('bg-emerald-50', 'text-emerald-800', 'border', 'border-emerald-200');
+        feedbackIcon.setAttribute('data-lucide', 'check-circle-2');
+        feedbackText.textContent = 'स्याबास! तपाईंले छान्नुभएको उत्तर बिल्कुल सही छ।';
+      } else {
+        const rightAnswer = currentQ.options.find(o => o.isCorrect)?.text || '';
+        feedbackBox.classList.add('bg-rose-50', 'text-rose-800', 'border', 'border-rose-200');
+        feedbackIcon.setAttribute('data-lucide', 'alert-circle');
+        feedbackText.textContent = `गलत उत्तर! सही उत्तर: "${rightAnswer}" हो।`;
+      }
+
+      document.getElementById('quiz-next-btn').disabled = false;
+      lucide.createIcons();
+    };
+
+    window.nextQuestion = function() {
+      if (state.quiz.currentIndex < state.quiz.questions.length - 1) {
+        state.quiz.currentIndex += 1;
+        renderCurrentQuestion();
+      } else {
+        showScoreboard();
+      }
+    };
+
+    function showScoreboard() {
+      document.getElementById('view-quiz').classList.add('hidden');
+      document.getElementById('view-scoreboard').classList.remove('hidden');
+
+      const total = state.quiz.questions.length;
+      const correct = state.quiz.score;
+      const wrong = total - correct;
+      const pct = Math.round((correct / total) * 100);
+
+      document.getElementById('score-set-title').textContent = state.quiz.set.title;
+      document.getElementById('score-percentage').textContent = `${toNepaliDigits(pct)}%`;
+      document.getElementById('score-total').textContent = toNepaliDigits(total);
+      document.getElementById('score-correct').textContent = toNepaliDigits(correct);
+      document.getElementById('score-wrong').textContent = toNepaliDigits(wrong);
+
+      const remarkEl = document.getElementById('score-remark');
+      if (pct >= 80) {
+        remarkEl.textContent = 'अत्यन्तै उत्कृष्ट नतिजा! तपाईंको तयारी उच्च स्तरको छ।';
+        remarkEl.className = 'text-sm font-semibold text-emerald-700 mt-2';
+      } else if (pct >= 50) {
+        remarkEl.textContent = 'राम्रो प्रयास! अझै नियमित अभ्यास गरेमा शतप्रतिशत नतिजा आउनेछ।';
+        remarkEl.className = 'text-sm font-semibold text-indigo-700 mt-2';
+      } else {
+        remarkEl.textContent = 'थप अभ्यासको आवश्यकता देखिन्छ। पुनः प्रयास गर्नुहोस्!';
+        remarkEl.className = 'text-sm font-semibold text-amber-700 mt-2';
+      }
+
+      lucide.createIcons();
+    }
+
+    window.restartCurrentSet = function() {
+      if (state.quiz.set) {
+        startQuiz(state.quiz.set.id);
+      }
+    };
+
+    window.exitToCategoryMenu = function() {
+      showCategoryView(state.activeCategoryId);
+    };
+
+    window.confirmExitQuiz = function() {
+      openConfirmDialog(
+        'अभ्यास बीचमै छोड्ने हो?',
+        'अहिले बाहिर निस्कनुभयो भने तपाईंको यो सेटको प्रगति सुरक्षित रहने छैन।',
+        () => showCategoryView(state.activeCategoryId)
+      );
+    };
+
+    // ==================== ADMIN AUTH & ROLE SEPARATION ====================
+
+    window.openAdminLoginModal = function() {
+      document.getElementById('admin-password-input').value = '';
+      document.getElementById('admin-login-error').classList.add('hidden');
+      openModal('modal-admin-login');
+      setTimeout(() => document.getElementById('admin-password-input').focus(), 100);
+    };
+
+    window.handleAdminLogin = function(e) {
+      e.preventDefault();
+      const entered = document.getElementById('admin-password-input').value.trim();
+      if (entered === state.adminPassword) {
+        state.isAdmin = true;
+        closeModal('modal-admin-login');
+        applyRoleUI();
+        showToast('एडमिन मोडमा सफलतापूर्वक लगइन भयो।');
+      } else {
+        document.getElementById('admin-login-error').classList.remove('hidden');
+      }
+    };
+
+    window.logoutAdmin = function() {
+      state.isAdmin = false;
+      applyRoleUI();
+      showToast('तपाईं विद्यार्थी मोडमा फर्कनुभएको छ।');
+    };
+
+    function applyRoleUI() {
+      const banner = document.getElementById('admin-banner');
+      const addCatBox = document.getElementById('admin-add-category-box');
+      const createSetBtnWrap = document.getElementById('admin-create-set-btn-wrap');
+      const footerAdminBtn = document.getElementById('footer-admin-btn');
+
+      if (state.isAdmin) {
+        banner.classList.remove('hidden');
+        addCatBox.classList.remove('hidden');
+        createSetBtnWrap.classList.remove('hidden');
+        footerAdminBtn.classList.add('hidden');
+      } else {
+        banner.classList.add('hidden');
+        addCatBox.classList.add('hidden');
+        createSetBtnWrap.classList.add('hidden');
+        footerAdminBtn.classList.remove('hidden');
+      }
+
+      renderSidebar();
+      if (!document.getElementById('view-category-sets').classList.contains('hidden')) {
+        showCategoryView(state.activeCategoryId);
+      }
+      lucide.createIcons();
+    }
+
+    window.openChangePasswordModal = function() {
+      if (!state.isAdmin) return;
+      document.getElementById('new-admin-pass').value = '';
+      document.getElementById('confirm-admin-pass').value = '';
+      openModal('modal-change-password');
+    };
+
+    window.handleChangePassword = async function(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+      const p1 = document.getElementById('new-admin-pass').value.trim();
+      const p2 = document.getElementById('confirm-admin-pass').value.trim();
+
+      if (p1 !== p2) {
+        showToast('दुवै पासवर्ड मेल खाएनन्!', 'error');
+        return;
+      }
+
+      state.adminPassword = p1;
+      if (db && currentUser) {
+        try {
+          const configDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'config', 'settings');
+          await setDoc(configDocRef, { adminPassword: p1 }, { merge: true });
+        } catch (err) {
+          console.error("Error updating password:", err);
+        }
+      }
+      closeModal('modal-change-password');
+      showToast('एडमिन पासवर्ड सफलतापूर्वक परिवर्तन गरियो।');
+    };
+
+    // ==================== ADMIN MENU & MCQ SET MANAGEMENT ====================
+
+    window.handleAddCategory = async function(e) {
+      e.preventDefault();
+      if (!state.isAdmin) return;
+
+      const nameInput = document.getElementById('new-category-name');
+      const descInput = document.getElementById('new-category-desc');
+      const name = nameInput.value.trim();
+      const description = descInput.value.trim();
+
+      if (!name) return;
+
+      const newId = 'cat_' + Date.now();
+      const newCat = {
+        id: newId,
+        name,
+        description: description || `${name} तयारी वस्तुगत प्रश्नोत्तर`,
+        order: state.categories.length + 1
+      };
+
+      nameInput.value = '';
+      descInput.value = '';
+
+      if (db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', newId), newCat);
+          state.activeCategoryId = newId;
+          showToast(`"${name}" मेनु थपियो।`);
+        } catch (err) {
+          console.error("Add category error:", err);
+          showToast('मेनु थप्दा समस्या आयो।', 'error');
+        }
+      } else {
+        state.categories.push(newCat);
+        state.activeCategoryId = newId;
+        renderSidebar();
+        showCategoryView(newId);
+        showToast(`"${name}" मेनु थपियो।`);
+      }
+    };
+
+    window.confirmDeleteCategory = function(catId, catName) {
+      if (!state.isAdmin) return;
+      openConfirmDialog(
+        `"${catName}" मेनु हटाउने हो?`,
+        'यो मेनु हटाउँदा यस भित्र रहेका सबै MCQ सेटहरू पनि मेटिनेछन्।',
+        async () => {
+          if (db && currentUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'categories', catId));
+              const relatedSets = state.sets.filter(s => s.categoryId === catId);
+              for (const s of relatedSets) {
+                await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'mcq_sets', s.id));
+              }
+              showToast(`"${catName}" मेनु हटाइयो।`);
+            } catch (err) {
+              console.error("Delete category error:", err);
+            }
+          } else {
+            state.categories = state.categories.filter(c => c.id !== catId);
+            state.sets = state.sets.filter(s => s.categoryId !== catId);
+            state.activeCategoryId = state.categories[0]?.id || null;
+            renderSidebar();
+            showCategoryView(state.activeCategoryId);
+          }
+        }
+      );
+    };
+
+    // Set Editor Modal Functions
+    window.openSetEditorModal = function(setId = null) {
+      if (!state.isAdmin) return;
+      const activeCat = state.categories.find(c => c.id === state.activeCategoryId);
+      if (!activeCat) {
+        showToast('कृपया पहिले कुनै मेनु छान्नुहोस्।', 'error');
+        return;
+      }
+
+      document.getElementById('editor-category-name').textContent = activeCat.name;
+      resetQuestionInputForm();
+
+      if (setId) {
+        const existingSet = state.sets.find(s => s.id === setId);
+        if (!existingSet) return;
+        state.editor.setId = setId;
+        state.editor.questions = JSON.parse(JSON.stringify(existingSet.questions || []));
+        document.getElementById('set-editor-modal-title').textContent = 'MCQ सेट सम्पादन गर्नुहोस्';
+        document.getElementById('set-title-input').value = existingSet.title;
+        document.getElementById('set-subtitle-input').value = existingSet.subtitle || '';
+      } else {
+        state.editor.setId = null;
+        state.editor.questions = [];
+        document.getElementById('set-editor-modal-title').textContent = 'नयाँ MCQ सेट सिर्जना गर्नुहोस्';
+        document.getElementById('set-title-input').value = '';
+        document.getElementById('set-subtitle-input').value = '';
+      }
+
+      renderDraftQuestionsList();
+      openModal('modal-set-editor');
+    };
+
+    function resetQuestionInputForm() {
+      state.editor.editingQuestionIndex = null;
+      document.getElementById('q-text-input').value = '';
+      document.getElementById('q-opt-0').value = '';
+      document.getElementById('q-opt-1').value = '';
+      document.getElementById('q-opt-2').value = '';
+      document.getElementById('q-opt-3').value = '';
+      clearQuestionImage();
+      document.querySelector('input[name="correct-opt"][value="0"]').checked = true;
+      document.getElementById('q-form-heading').textContent = 'सेटमा प्रश्न थप्नुहोस्';
+      document.getElementById('q-add-btn-text').textContent = 'सूचीमा प्रश्न थप्नुहोस्';
+    }
+
+    // Image Upload (Resize & Compress via Canvas to max 800px) & URL Handlers
+    window.handleQuestionImageUpload = function(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith('image/')) {
+        showToast('कृपया मान्य तस्बिर (Image) फाइल छान्नुहोस्।', 'error');
+        return;
+      }
+
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const MAX_WIDTH = 800;
+          let width = img.width;
+          let height = img.height;
+          if (width > MAX_WIDTH) {
+            height = Math.round((height * MAX_WIDTH) / width);
+            width = MAX_WIDTH;
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('q-img-url').value = '';
+          setQuestionImagePreview(compressedDataUrl);
+          showToast('तस्बिर सफलतापूर्वक अपलोड र कम्प्रेस भयो।');
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.handleQuestionImageUrlInput = function(urlVal) {
+      const trimmed = urlVal.trim();
+      document.getElementById('q-img-file').value = '';
+      if (trimmed) {
+        setQuestionImagePreview(trimmed);
+      } else {
+        clearQuestionImage();
+      }
+    };
+
+    function setQuestionImagePreview(src) {
+      state.editor.currentImageData = src;
+      const previewWrap = document.getElementById('q-img-preview-wrap');
+      const previewImg = document.getElementById('q-img-preview');
+      const removeBtn = document.getElementById('q-remove-img-btn');
+      previewImg.src = src;
+      previewWrap.classList.remove('hidden');
+      removeBtn.classList.remove('hidden');
+    }
+
+    window.clearQuestionImage = function() {
+      state.editor.currentImageData = '';
+      document.getElementById('q-img-file').value = '';
+      document.getElementById('q-img-url').value = '';
+      document.getElementById('q-img-preview').src = '';
+      document.getElementById('q-img-preview-wrap').classList.add('hidden');
+      document.getElementById('q-remove-img-btn').classList.add('hidden');
+    };
+
+    window.openImageLightbox = function() {
+      const src = document.getElementById('quiz-question-image').src;
+      if (!src) return;
+      document.getElementById('lightbox-img').src = src;
+      openModal('modal-image-lightbox');
+    };
+
+    window.addOrUpdateQuestionInDraft = function() {
+      const qText = document.getElementById('q-text-input').value.trim();
+      const opts = [
+        document.getElementById('q-opt-0').value.trim(),
+        document.getElementById('q-opt-1').value.trim(),
+        document.getElementById('q-opt-2').value.trim(),
+        document.getElementById('q-opt-3').value.trim()
+      ];
+      const correctIndex = Number(document.querySelector('input[name="correct-opt"]:checked').value);
+
+      if (!qText || opts.some(o => !o)) {
+        showToast('कृपया प्रश्न र चारवटै विकल्पहरू अनिवार्य भर्नुहोस्।', 'error');
+        return;
+      }
+
+      const qObj = {
+        question: qText,
+        options: opts,
+        correctIndex
+      };
+      if (state.editor.currentImageData) {
+        qObj.image = state.editor.currentImageData;
+      }
+
+      if (state.editor.editingQuestionIndex !== null) {
+        state.editor.questions[state.editor.editingQuestionIndex] = qObj;
+        showToast('प्रश्न अद्यावधिक गरियो।');
+      } else {
+        state.editor.questions.push(qObj);
+        showToast('प्रश्न सूचीमा थपियो।');
+      }
+
+      resetQuestionInputForm();
+      renderDraftQuestionsList();
+    };
+
+    window.editDraftQuestion = function(idx) {
+      const q = state.editor.questions[idx];
+      if (!q) return;
+      state.editor.editingQuestionIndex = idx;
+      document.getElementById('q-text-input').value = q.question;
+      document.getElementById('q-opt-0').value = q.options[0] || '';
+      document.getElementById('q-opt-1').value = q.options[1] || '';
+      document.getElementById('q-opt-2').value = q.options[2] || '';
+      document.getElementById('q-opt-3').value = q.options[3] || '';
+      
+      if (q.image) {
+        if (!q.image.startsWith('data:')) {
+          document.getElementById('q-img-url').value = q.image;
+        }
+        setQuestionImagePreview(q.image);
+      } else {
+        clearQuestionImage();
+      }
+
+      const radio = document.querySelector(`input[name="correct-opt"][value="${q.correctIndex}"]`);
+      if (radio) radio.checked = true;
+
+      document.getElementById('q-form-heading').textContent = `प्रश्न नं. ${toNepaliDigits(idx + 1)} सम्पादन गर्दै`;
+      document.getElementById('q-add-btn-text').textContent = 'परिवर्तन सुरक्षित गर्नुहोस्';
+      document.getElementById('q-text-input').focus();
+    };
+
+    window.removeDraftQuestion = function(idx) {
+      state.editor.questions.splice(idx, 1);
+      if (state.editor.editingQuestionIndex === idx) {
+        resetQuestionInputForm();
+      }
+      renderDraftQuestionsList();
+    };
+
+    function renderDraftQuestionsList() {
+      const listEl = document.getElementById('draft-questions-list');
+      const countEl = document.getElementById('draft-q-count');
+      countEl.textContent = toNepaliDigits(state.editor.questions.length);
+
+      if (state.editor.questions.length === 0) {
+        listEl.innerHTML = `<div class="p-4 rounded-xl border border-dashed border-slate-300 text-center text-xs text-slate-400">अहिलेसम्म कुनै प्रश्न थपिएको छैन। माथिको फारमबाट प्रश्न थप्नुहोस्।</div>`;
+        return;
+      }
+
+      const labels = ['क', 'ख', 'ग', 'घ'];
+      listEl.innerHTML = state.editor.questions.map((q, idx) => `
+        <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-start gap-2.5 mb-1.5">
+              <p class="text-xs sm:text-sm font-bold text-slate-800 flex-1">${toNepaliDigits(idx + 1)}. ${escapeHtml(q.question)}</p>
+              ${q.image ? `
+                <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 border border-indigo-200 text-[11px] font-semibold shrink-0">
+                  <i data-lucide="image" class="w-3 h-3"></i>
+                  तस्बिर छ
+                </span>
+              ` : ''}
+            </div>
+            ${q.image ? `
+              <img src="${q.image}" alt="Thumbnail" class="h-14 w-auto object-contain rounded-lg border border-slate-200 bg-white p-0.5 mb-2" />
+            ` : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1 text-xs">
+              ${q.options.map((opt, oIdx) => `
+                <div class="px-2 py-1 rounded ${oIdx === Number(q.correctIndex) ? 'bg-emerald-100 text-emerald-800 font-semibold' : 'text-slate-600'} truncate">
+                  ${labels[oIdx]}) ${escapeHtml(opt)}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="editDraftQuestion(${idx})" class="p-1.5 text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 rounded-lg" title="सम्पादन">
+              <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+            </button>
+            <button type="button" onclick="removeDraftQuestion(${idx})" class="p-1.5 text-slate-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg" title="हटाउनुहोस्">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    window.toggleBulkImport = function() {
+      document.getElementById('bulk-import-box').classList.toggle('hidden');
+    };
+
+    window.handleBulkJsonImport = function() {
+      const raw = document.getElementById('bulk-json-input').value.trim();
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed)) throw new Error('Array required');
+        let added = 0;
+        for (const item of parsed) {
+          if (item.question && Array.isArray(item.options) && item.options.length === 4 && typeof item.correctIndex === 'number') {
+            const importedQ = {
+              question: String(item.question).trim(),
+              options: item.options.map(o => String(o).trim()),
+              correctIndex: Math.max(0, Math.min(3, item.correctIndex))
+            };
+            if (item.image) {
+              importedQ.image = String(item.image).trim();
+            }
+            state.editor.questions.push(importedQ);
+            added++;
+          }
+        }
+        if (added > 0) {
+          document.getElementById('bulk-json-input').value = '';
+          toggleBulkImport();
+          renderDraftQuestionsList();
+          showToast(`${toNepaliDigits(added)} वटा प्रश्नहरू सफलतापूर्वक आयात गरियो।`);
+        } else {
+          showToast('मान्य प्रश्न फेला परेन। ढाँचा जाँच गर्नुहोस्।', 'error');
+        }
+      } catch (err) {
+        showToast('JSON ढाँचा मिलेन! कृपया सही JSON पेस्ट गर्नुहोस्।', 'error');
+      }
+    };
+
+    window.saveSetToDatabase = async function() {
+      if (!state.isAdmin) return;
+      const title = document.getElementById('set-title-input').value.trim();
+      const subtitle = document.getElementById('set-subtitle-input').value.trim();
+
+      if (!title) {
+        showToast('कृपया MCQ सेटको नाम लेख्नुहोस्।', 'error');
+        return;
+      }
+      if (state.editor.questions.length === 0) {
+        showToast('सेटमा कम्तिमा १ वटा प्रश्न थप्नुहोस्।', 'error');
+        return;
+      }
+
+      const setId = state.editor.setId || ('set_' + Date.now());
+      const payload = {
+        id: setId,
+        categoryId: state.activeCategoryId,
+        title,
+        subtitle: subtitle || 'वस्तुगत बहुवैकल्पिक प्रश्नोत्तर अभ्यास सेट',
+        questions: state.editor.questions
+      };
+
+      if (db && currentUser) {
+        try {
+          await setDoc(doc(db, 'artifacts', appId, 'public', 'data', 'mcq_sets', setId), payload);
+          closeModal('modal-set-editor');
+          showToast('MCQ सेट सफलतापूर्वक सुरक्षित भयो।');
+        } catch (err) {
+          console.error("Save set error:", err);
+          showToast('सुरक्षित गर्दा समस्या आयो।', 'error');
+        }
+      } else {
+        const existingIdx = state.sets.findIndex(s => s.id === setId);
+        if (existingIdx >= 0) state.sets[existingIdx] = payload;
+        else state.sets.push(payload);
+        closeModal('modal-set-editor');
+        renderSidebar();
+        showCategoryView(state.activeCategoryId);
+        showToast('MCQ सेट सुरक्षित भयो।');
+      }
+    };
+
+    window.confirmDeleteSet = function(setId, setTitle) {
+      if (!state.isAdmin) return;
+      openConfirmDialog(
+        `"${setTitle}" हटाउने हो?`,
+        'यो MCQ सेट र यस भित्रका सबै प्रश्नहरू स्थायी रूपमा हट्नेछन्।',
+        async () => {
+          if (db && currentUser) {
+            try {
+              await deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'mcq_sets', setId));
+              showToast('MCQ सेट हटाइयो।');
+            } catch (err) {
+              console.error("Delete set error:", err);
+            }
+          } else {
+            state.sets = state.sets.filter(s => s.id !== setId);
+            renderSidebar();
+            showCategoryView(state.activeCategoryId);
+          }
+        }
+      );
+    };
+
+    // ==================== UTILITIES & MODALS ====================
+
+    window.openModal = function(id) {
+      document.getElementById(id).classList.remove('hidden');
+      lucide.createIcons();
+    };
+
+    window.closeModal = function(id) {
+      document.getElementById(id).classList.add('hidden');
+    };
+
+    function openConfirmDialog(title, message, onConfirm) {
+      document.getElementById('confirm-title').textContent = title;
+      document.getElementById('confirm-message').textContent = message;
+      const yesBtn = document.getElementById('confirm-yes-btn');
+      yesBtn.onclick = () => {
+        closeModal('modal-confirm');
+        onConfirm();
+      };
+      openModal('modal-confirm');
+    }
+
+    window.copyShareLink = function() {
+      const url = window.location.href;
+      const tempInput = document.createElement('input');
+      tempInput.value = url;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand('copy');
+        showToast('विद्यार्थीहरूलाई पठाउन वेवसाइट लिंक कपी भयो!');
+      } catch (e) {
+        showToast('लिंक कपी गर्न सकिएन।', 'error');
+      }
+      document.body.removeChild(tempInput);
+    };
+
+    function showToast(msg, type = 'success') {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toast-message');
+      const toastIcon = document.getElementById('toast-icon');
+
+      toastMsg.textContent = msg;
+      if (type === 'error') {
+        toastIcon.setAttribute('data-lucide', 'alert-circle');
+        toastIcon.className = 'w-4 h-4 text-rose-400 shrink-0';
+      } else {
+        toastIcon.setAttribute('data-lucide', 'check-circle');
+        toastIcon.className = 'w-4 h-4 text-emerald-400 shrink-0';
+      }
+
+      toast.classList.remove('hidden');
+      lucide.createIcons();
+
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3200);
+    }
+
+    function toNepaliDigits(num) {
+      const nepaliMap = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
+      return String(num).replace(/\d/g, d => nepaliMap[d]);
+    }
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    // Start Application
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
